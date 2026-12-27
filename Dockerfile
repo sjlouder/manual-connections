@@ -1,4 +1,4 @@
-FROM linuxserver/wireguard@sha256:86067540fddbd991baa16ddb21ece0f51af2fad829ab2221c443d3e6b243bff3
+FROM docker.io/linuxserver/wireguard@sha256:86067540fddbd991baa16ddb21ece0f51af2fad829ab2221c443d3e6b243bff3
 
 COPY *.sh /opt/PIA/
 COPY ca.rsa.4096.crt /opt/PIA/

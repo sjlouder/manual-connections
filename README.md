@@ -12,6 +12,14 @@ docker-compose up -d
 ```
 By default, most of the state is stored in ./config folder.
 
+## Container behaviour
+
+`startup.sh` is a supervisor that stays alive across VPN failures:
+
+- At startup (before any PIA request) it installs a persistent nftables kill switch (`table inet pia_fw`) with a default-drop output policy. It allows loopback, established/related traffic, LAN/private ranges, WireGuard tunnel traffic (`pia` interface / fwmark `51820`), and root-run PIA bootstrap traffic to the token/server/port-forwarding APIs. Application containers share this network namespace as UID 1000 and get no egress unless it goes through the VPN.
+- It connects with `get_region.sh`, then checks the public IP against the VPN endpoint every `CHECK_INTERVAL` seconds (default 60) with short curl timeouts. If the check fails it tears down only the WireGuard interface and reconnects in place with a fresh token and endpoint selection, using capped linear backoff — the container and network namespace are never restarted.
+- `CHECK_INTERVAL`, `RETRY_DELAY` (default 5s) and `MAX_RETRY_DELAY` (default 60s) can be overridden via environment variables.
+
 ## Features
 This is a basic wrapper around the original scripts to get a connection working, so not a lot of testing has been done around the various use cases.
 
